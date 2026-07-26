@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diagrams — Language Game</title>
+  <script>(function(){var t=localStorage.getItem('lang-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme:light)').matches)?'light':'dark');document.documentElement.setAttribute('data-theme',t);}());</script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg:#0d0d1a; --surface:#151528; --panel:#1c1c35; --border:#2e2e55; --accent:#5c8aff; --correct:#3ecf8e; --hint:#ffb830; --text:#e0e0f0; --muted:#8a8ab5; }
+    [data-theme="light"] {
+      --bg:#f5f0e4; --surface:#faf7ee; --panel:#ede8d8; --border:#ccc6b4;
+      --text:#18140c; --muted:#3e3c60; --accent:#2858c8; --correct:#115238;
+      --hint:#6e4a00;
+    }
+    body { background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; min-height:100vh; padding:48px 24px 80px; display:flex; flex-direction:column; align-items:center; }
+    .page { width:100%; max-width:820px; }
+
+    header { display:flex; align-items:baseline; gap:16px; margin-bottom:6px; }
+    header h1 { font-size:1.5rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+    header a { font-size:0.85rem; color:var(--muted); text-decoration:none; }
+    header a:hover { color:var(--accent); }
+    .page-subtitle { font-size:0.88rem; color:var(--muted); margin-bottom:36px; line-height:1.6; }
+
+    .subject-section { margin-bottom:32px; }
+    .subject-label {
+      font-size:0.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+      color:var(--muted); margin-bottom:10px;
+    }
+
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color .15s;
+      margin-bottom: 10px;
+    }
+    .diagram-card:hover { border-color: var(--accent); }
+    .diagram-card-info h3 { font-size:0.95rem; font-weight:700; color:var(--text); margin-bottom:5px; }
+    .diagram-card-info ul {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .diagram-card-info ul li {
+      font-size:0.8rem; color:var(--muted); padding-left: 10px; position: relative;
+    }
+    .diagram-card-info ul li::before { content:'·'; position:absolute; left:0; }
+    .diagram-card-arrow { font-size:1.2rem; color:var(--accent); flex-shrink:0; }
+
+    .diagram-card.soon { opacity: 0.45; pointer-events: none; cursor: default; }
+    .soon-badge {
+      font-size: 0.7rem; background: var(--panel); border: 1px solid var(--border);
+      color: var(--muted); padding: 3px 9px; border-radius: 12px; flex-shrink:0;
+    }
+
+    @media (max-width:500px) {
+      .diagram-card { flex-wrap:wrap; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Diagrams</h1>
+    <a href="index.html">← Back to game</a>
+  </header>
+  <p class="page-subtitle">Step-by-step and interactive diagrams, one page per subject. None exist yet for this project — the first is planned alongside Hangul stroke order in Chapters 1–2.</p>
+
+  <!-- Curriculum order matches textbook-switcher.js's BOOKS list — every subject
+       appears once, in place, whether its diagrams are live or still planned. -->
+
+  <div class="subject-section">
+    <div class="diagram-card soon">
+      <div class="diagram-card-info">
+        <h3>Korean I</h3>
+        <ul><li>Planned: Hangul stroke order, syllable-block assembly</li></ul>
+      </div>
+      <span class="soon-badge">soon</span>
+    </div>
+  </div>
+
+</div>
+
+<script src="textbook-switcher.js"></script>
+<script src="theme-toggle.js"></script>
+</body>
+</html>

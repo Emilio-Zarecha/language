@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Language Game</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0d0d1a;
+      --surface:  #151528;
+      --panel:    #1c1c35;
+      --border:   #2e2e55;
+      --accent:   #5c8aff;
+      --correct:  #3ecf8e;
+      --wrong:    #ff4d6d;
+      --hint:     #ffb830;
+      --text:     #e0e0f0;
+      --muted:    #8a8ab5;
+      --radius:   10px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .header-links {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: -4px;
+      margin-bottom: 4px;
+    }
+    #manual-link, .textbook-link {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+    }
+    #manual-link:hover, .textbook-link:hover { color: var(--accent); }
+
+    /* textbook-switcher.js's bar has no width of its own; constrain it here so it
+       lines up with #layout below and its overflow-x scroll actually engages. */
+    .textbook-switcher-wrap { width: 100%; max-width: 920px; border-radius: 8px; }
+
+    /* ── Score bar ─────────────────────────────────────────── */
+    #score-bar {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      gap: 18px;
+    }
+    #score-bar b { color: var(--text); }
+
+    /* ── Picker ────────────────────────────────────────────── */
+    #picker {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    #picker select, #picker button {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius);
+      padding: 7px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    #picker button {
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    #picker button:hover { filter: brightness(1.15); }
+
+    #browse-toggle {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 2px;
+    }
+    .browse-tab {
+      background: var(--panel) !important;
+      border: 1px solid var(--border) !important;
+      color: var(--muted) !important;
+      font-weight: 400 !important;
+      font-size: 0.82rem !important;
+      padding: 5px 18px !important;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .browse-tab:first-child { border-radius: var(--radius) 0 0 var(--radius) !important; }
+    .browse-tab:last-child  { border-radius: 0 var(--radius) var(--radius) 0 !important; border-left: none !important; }
+    .browse-tab.active {
+      background: var(--accent) !important;
+      border-color: var(--accent) !important;
+      color: #fff !important;
+      font-weight: 600 !important;
+    }
+    .browse-tab:hover:not(.active) { background: var(--surface) !important; color: var(--text) !important; }
+
+    #concept-count {
+      font-size: 0.78rem;
+      color: var(--muted);
+      min-width: 80px;
+      align-self: center;
+    }
+    #concept-select { min-width: 220px; }
+
+    /* ── Main layout ───────────────────────────────────────── */
+    #layout {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      max-width: 920px;
+      align-items: flex-start;
+    }
+
+    /* ── Palette ───────────────────────────────────────────── */
+    #palette {
+      width: 160px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #palette-heading {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+    #palette-empty {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .palette-item {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 8px;
+      cursor: grab;
+      text-align: center;
+      position: relative;
+      user-select: none;
+      transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+    }
+    .palette-item:hover { border-color: var(--accent); }
+    .palette-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .palette-item.dragging { opacity: 0.35; cursor: grabbing; }
+    .palette-item.dragging .pal-tip { display: none !important; }
+    .palette-item.used { opacity: 0.3; pointer-events: none; }
+    .palette-item.hint-highlight {
+      border-color: var(--hint);
+      box-shadow: 0 0 16px var(--hint);
+    }
+    @keyframes pulse { to { box-shadow: 0 0 26px var(--hint); } }
+    @media (prefers-reduced-motion: no-preference) {
+      .palette-item.hint-highlight { animation: pulse 1s ease-in-out infinite alternate; }
+    }
+
+    .pal-tip {
+      display: none;
+      position: absolute;
+      left: calc(100% + 10px);
+      top: 50%;
+      transform: translateY(-50%);
+      background: #22223f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      color: var(--text);
+      width: 200px;
+      z-index: 100;
+      pointer-events: none;
+      line-height: 1.45;
+    }
+    .palette-item:hover .pal-tip { display: block; }
+
+    /* ── Game area ─────────────────────────────────────────── */
+    #game-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Question box */
+    #question-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      text-align: center;
+      position: relative;
+    }
+    #puzzle-num-badge {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--hint);
+      letter-spacing: 0.04em;
+    }
+    #question-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    #question-plain  { font-size: 1.1rem; color: var(--text); margin-bottom: 12px; line-height: 1.4; }
+    #question-render { font-size: 1.5rem; }
+    #question-romanization { font-size: 0.9rem; color: var(--muted); margin-top: 8px; font-style: italic; }
+    #question-romanization:empty { display: none; }
+
+    /* Current step box */
+    #step-box {
+      background: var(--panel);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 36px 24px;
+      min-height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      position: relative;
+    }
+    #step-box.auto-step { border-color: var(--border); }
+
+    /* Inline drop zones */
+    .drop-zone {
+      display: inline-block;
+      border: 2px dashed var(--muted);
+      border-radius: 8px;
+      padding: 8px 20px;
+      min-width: 2.8em;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      vertical-align: middle;
+    }
+    .drop-zone:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #step-eq:hover .drop-zone:not(.done) {
+      border-color: var(--accent);
+      background: rgba(92,138,255,0.08);
+    }
+    .drop-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(92,138,255,0.15);
+    }
+    .drop-zone.correct-drop {
+      border-color: var(--correct);
+      background: rgba(62,207,142,0.15);
+      animation: flash-ok 0.4s ease-out;
+    }
+    .drop-zone.wrong-drop {
+      animation: shake 0.35s ease-out;
+    }
+    .drop-zone.hint-target {
+      border-color: var(--hint);
+      box-shadow: 0 0 12px var(--hint);
+      background: rgba(255,184,48,0.12);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .drop-zone.hint-target { animation: pulse 1s ease-in-out infinite alternate; }
+    }
+    .drop-zone.done {
+      border: 2px solid var(--correct);
+      background: rgba(62,207,142,0.10);
+      cursor: default;
+    }
+    .drop-stamp {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      margin-bottom: 4px;
+      font-size: 0.72rem;
+      color: var(--correct);
+      background: rgba(62,207,142,0.18);
+      border: 1px solid rgba(62,207,142,0.55);
+      border-radius: 4px;
+      padding: 2px 7px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 10;
+      animation: fade-in 0.2s ease-out;
+    }
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes flash-ok {
+      0%   { background: rgba(62,207,142,0.45); }
+      100% { background: rgba(62,207,142,0.15); }
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25%     { transform: translateX(-7px); }
+      75%     { transform: translateX(7px); }
+    }
+
+    /* Step meta row */
+    #step-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.83rem;
+    }
+    #step-desc {
+      color: var(--correct);
+      background: rgba(62,207,142,0.1);
+      border-left: 3px solid rgba(62,207,142,0.55);
+      border-radius: 0 4px 4px 0;
+      padding: 4px 10px;
+      font-style: italic;
+      font-size: 0.82rem;
+      animation: fade-in 0.3s ease-out;
+    }
+    #step-desc:empty { display: none; }
+    #step-progress { color: var(--text); font-weight: 600; text-align: right; }
+    /* Textbook link bar */
+    #textbook-link-bar {
+      font-size: 0.78rem;
+      text-align: right;
+    }
+    #textbook-link-bar a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    #textbook-link-bar a:hover { color: var(--accent); }
+
+    /* Both-sides message */
+    #side-message {
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--hint);
+      min-height: 1.4em;
+      transition: opacity 0.3s;
+    }
+    #side-message.hidden-msg { opacity: 0; }
+    #side-message.wrong { color: var(--wrong); }
+
+    /* Auto-step label */
+    #auto-label {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    /* Controls */
+    #controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .ctrl-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .ctrl-btn:hover { background: var(--surface); border-color: var(--accent); }
+    .ctrl-btn:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
+    .ctrl-btn.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .ctrl-btn.primary:hover { filter: brightness(1.15); }
+    .ctrl-btn.nav { font-size: 1rem; padding: 8px 18px; }
+
+    /* Notes button badge */
+    #notes-btn { position: relative; }
+    #notes-btn .badge {
+      position: absolute;
+      top: 4px; right: 4px;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--hint);
+      display: none;
+    }
+    #notes-btn.has-notes .badge { display: block; }
+
+    /* Notes modal overlay */
+    #notes-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 8000;
+      align-items: center;
+      justify-content: center;
+    }
+    #notes-modal.open { display: flex; }
+
+    #notes-drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: min(580px, 92vw);
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.6);
+      overflow: hidden;
+    }
+
+    #notes-drawer header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    #notes-drawer header h2 {
+      font-size: 0.85rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0;
+    }
+    #notes-drawer header .puzzle-title {
+      font-size: 0.88rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    #notes-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.3rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    #notes-close:hover { color: var(--text); background: var(--panel); }
+
+    #notes-body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+
+    #notes-textarea {
+      flex: 1;
+      min-height: 220px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: system-ui, sans-serif;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      padding: 12px 14px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    #notes-textarea:focus { border-color: var(--accent); }
+    #notes-textarea::placeholder { color: var(--muted); }
+
+    #notes-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    #notes-status {
+      font-size: 0.75rem;
+      color: var(--muted);
+      min-width: 80px;
+    }
+    #notes-actions { display: flex; gap: 8px; }
+    #notes-clear, #notes-export {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    #notes-clear:hover { border-color: var(--wrong); color: var(--wrong); }
+    #notes-export:hover { border-color: var(--accent); color: var(--accent); }
+
+    #notes-mode-toggle {
+      display: flex;
+      gap: 0;
+      flex-shrink: 0;
+    }
+    .notes-tab {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding: 4px 12px;
+      cursor: pointer;
+    }
+    .notes-tab:first-child { border-radius: 6px 0 0 6px; }
+    .notes-tab:last-child  { border-radius: 0 6px 6px 0; border-left: none; }
+    .notes-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .notes-tab:hover:not(.active) { color: var(--text); }
+
+    #notes-preview {
+      display: none;
+      flex: 1;
+      min-height: 220px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.92rem;
+      line-height: 1.7;
+      padding: 12px 14px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    #notes-preview a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+    #notes-preview a:hover { opacity: 0.8; }
+    #notes-preview.visible { display: block; }
+
+    /* Completion banner */
+    #completion {
+      display: none;
+      background: var(--panel);
+      border: 2px solid var(--correct);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      font-size: 1.1rem;
+      color: var(--correct);
+      font-weight: 600;
+    }
+
+    /* Puzzle diagram */
+    #puzzle-img {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+    }
+    #puzzle-img:empty { display: none; }
+    #puzzle-img img, #puzzle-img svg {
+      max-width: 240px;
+      max-height: 160px;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+
+    /* SVG hover tooltip */
+    #svg-tip {
+      position: fixed;
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-size: 0.8rem;
+      padding: 5px 11px;
+      border-radius: 7px;
+      pointer-events: none;
+      z-index: 10000;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    }
+
+    /* Ghost piece that flies during animated solve */
+    .ghost-drag {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 28px rgba(92,138,255,0.55);
+    }
+
+    /* Step fade transition */
+    #step-equation {
+      transition: opacity 0.4s ease;
+    }
+    #step-equation.fading { opacity: 0; }
+
+    /* ── Touch / Mobile ────────────────────────────────────────── */
+    button, select, .palette-item, .ctrl-btn {
+      touch-action: manipulation;
+    }
+
+    .palette-item.touch-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(92,138,255,0.4);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 10px 10px 24px; gap: 8px; }
+
+      h1 { font-size: 1.05rem; }
+
+      #score-bar {
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        justify-content: center;
+        font-size: 0.76rem;
+      }
+
+      #picker { gap: 7px; }
+      #picker select { font-size: 0.82rem; padding: 6px 8px; max-width: calc(50vw - 16px); }
+      #picker button  { padding: 6px 12px; font-size: 0.85rem; }
+
+      #layout { flex-direction: column; }
+
+      /* Palette becomes a horizontal strip */
+      #palette {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        padding: 10px;
+        order: 2;
+      }
+      #palette-heading { width: 100%; }
+      .palette-item {
+        flex: 1 1 80px;
+        max-width: 160px;
+        padding: 10px 6px;
+      }
+      /* Tooltips need hover; hide on touch screens */
+      .pal-tip { display: none !important; }
+
+      #game-area { order: 1; gap: 10px; }
+
+      #question-box { padding: 12px 14px; }
+      #question-plain  { font-size: 0.95rem; }
+      #question-render { font-size: 1.2rem; }
+      #puzzle-num-badge { font-size: 0.9rem; top: 8px; right: 10px; }
+
+      #step-box { font-size: 1.35rem; padding: 20px 10px; min-height: 100px; }
+
+      #step-meta { font-size: 0.78rem; }
+
+      .ctrl-btn     { padding: 11px 12px; font-size: 0.85rem; }
+      .ctrl-btn.nav { padding: 11px 16px; font-size: 0.9rem; }
+      #controls { gap: 7px; justify-content: center; }
+    }
+
+  
+    [data-theme="light"] {
+      --bg:      #f5f0e4;
+      --surface: #faf7ee;
+      --panel:   #ede8d8;
+      --border:  #ccc6b4;
+      --text:    #18140c;
+      --muted:   #3e3c60;
+      --accent:  #2858c8;
+      --correct: #115238;
+      --hint:    #6e4a00;
+      --wrong:   #cc2040;
+    }
+    [data-theme="light"] section h3 { color: #18140c; }
+    [data-theme="light"] .chapter-num { color: #3e3c60; }
+</style>
+  <script>(function(){var t=localStorage.getItem('lang-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme:light)').matches)?'light':'dark');document.documentElement.setAttribute('data-theme',t);}());</script>
+</head>
+<body>
+
+<header><h1>Language Game</h1></header>
+<div class="header-links">
+  <a id="manual-link" href="manual.html">Player Manual</a>
+  <a class="textbook-link" href="diagrams.html">Diagrams</a>
+</div>
+
+<div id="score-bar">
+  Solved: <b id="sc-solved">0</b>
+  &nbsp;|&nbsp; Hints: <b id="sc-hints">0</b>
+  &nbsp;|&nbsp; Streak: <b id="sc-streak">0</b>
+  &nbsp;|&nbsp; Best: <b id="sc-best">0</b>
+  &nbsp;|&nbsp; Problem: <b id="sc-num" style="color:var(--hint)">—</b>
+  &nbsp;|&nbsp; ID: <b id="sc-puzzle">—</b>
+</div>
+
+<div id="picker">
+  <div id="browse-toggle">
+    <button class="browse-tab active" id="tab-topic">By Topic</button>
+    <button class="browse-tab" id="tab-concept">By Concept</button>
+  </div>
+  <select id="topic-select">
+    <option value="korean1.json">Korean I</option>
+  </select>
+  <select id="concept-select" style="display:none"><option value="">— Select a concept —</option></select>
+  <span id="concept-count" style="display:none"></span>
+  <select id="puzzle-select"><option>Loading…</option></select>
+  <button id="load-btn">Load Puzzle</button>
+</div>
+
+<div id="layout">
+
+  <!-- Palette -->
+  <div id="palette">
+    <div id="palette-heading">Palette</div>
+    <div id="palette-empty">Load a puzzle to begin.</div>
+  </div>
+
+  <!-- Game area -->
+  <div id="game-area">
+
+    <div id="question-box">
+      <div id="question-label">Question</div>
+      <div id="puzzle-num-badge">—</div>
+      <div id="question-plain"></div>
+      <div id="question-render">—</div>
+      <div id="question-romanization"></div>
+      <div id="puzzle-img"></div>
+    </div>
+
+    <div id="textbook-link-bar"></div>
+
+    <div id="step-box" class="auto-step">
+      <div id="auto-label"></div>
+      <div id="step-equation"></div>
+    </div>
+
+    <div id="side-message" class="hidden-msg" aria-live="polite">—</div>
+
+    <div id="step-meta">
+      <div id="step-desc" aria-live="polite"></div>
+      <div id="step-progress">—</div>
+    </div>
+
+    <div id="completion" aria-live="polite">Puzzle complete! Well done.</div>
+
+    <div id="controls">
+      <button class="ctrl-btn nav" id="prev-btn" disabled>← Prev</button>
+      <button class="ctrl-btn nav" id="next-btn" disabled>Next →</button>
+      <button class="ctrl-btn" id="hint-btn" disabled>Give Up This Step</button>
+      <button class="ctrl-btn" id="reset-btn">Reset</button>
+      <button class="ctrl-btn primary" id="final-btn">Final Answer</button>
+      <button class="ctrl-btn" id="notes-btn">📝 Notes<span class="badge"></span></button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Notes modal -->
+<div id="notes-modal" role="dialog" aria-modal="true" aria-label="Puzzle Notes">
+  <div id="notes-drawer">
+    <header>
+      <div>
+        <h2>Notes</h2>
+        <div class="puzzle-title" id="notes-puzzle-title"></div>
+      </div>
+      <button id="notes-close" aria-label="Close notes">✕</button>
+    </header>
+    <div id="notes-body">
+      <div id="notes-mode-toggle">
+        <button class="notes-tab active" id="notes-tab-edit">Edit</button>
+        <button class="notes-tab" id="notes-tab-preview">Preview</button>
+      </div>
+      <textarea id="notes-textarea" placeholder="Jot down your thoughts, formulas, or reminders about this puzzle… Paste any URL and it will become a clickable link in Preview." spellcheck="true"></textarea>
+      <div id="notes-preview"></div>
+      <div id="notes-footer">
+        <span id="notes-status"></span>
+        <div id="notes-actions">
+          <button id="notes-export">↓ Export all</button>
+          <button id="notes-clear">Clear notes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────
+const G = {
+  puzzle:          null,
+  currentStep:     0,     // index into visibleSteps()
+  completedDrops:  null,
+  draggingId:      null,
+  animating:       false, // true while ghost-drag animation is in flight
+  stepVer:         0,     // increments on every step change to invalidate stale ghosts
+  cleanSolve:      true,  // false once a hint is used for current puzzle
+  score:           { solved: 0, hints: 0, streak: 0, bestStreak: 0 },
+};
+
+// ── Persisted score + solved-puzzle history ────────────────────
+const SCORE_KEY  = 'lang-score';
+const SOLVED_KEY = 'lang-solved-ids';
+
+function loadScore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SCORE_KEY));
+    if (saved && typeof saved === 'object') Object.assign(G.score, saved);
+  } catch (e) {}
+  $('sc-solved').textContent = G.score.solved;
+  $('sc-hints').textContent  = G.score.hints;
+  $('sc-streak').textContent = G.score.streak > 0 ? `🔥${G.score.streak}` : '0';
+  $('sc-best').textContent   = G.score.bestStreak;
+}
+
+function saveScore() {
+  localStorage.setItem(SCORE_KEY, JSON.stringify(G.score));
+}
+
+let solvedIds = new Set();
+try {
+  solvedIds = new Set(JSON.parse(localStorage.getItem(SOLVED_KEY)) || []);
+} catch (e) {}
+
+function markPuzzleSolved(id) {
+  solvedIds.add(id);
+  localStorage.setItem(SOLVED_KEY, JSON.stringify([...solvedIds]));
+}
+
+const TEXTBOOK_MAP = {
+  'kr1': 'textbook_korean1.html',
+};
+
+// Only subjects that actually have a lang_<subject>_diagrams.html page.
+const DIAGRAMS_MAP = {
+};
+
+function visibleSteps() {
+  return G.puzzle ? G.puzzle.steps : [];
+}
+
+// ── DOM ────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const topicSel   = $('topic-select');
+const puzzleSel  = $('puzzle-select');
+const qRender    = $('question-render');
+const qPlain     = $('question-plain');
+const qRomanization = $('question-romanization');
+const stepBox    = $('step-box');
+const stepEq     = $('step-equation');
+const autoLabel  = $('auto-label');
+const stepDesc   = $('step-desc');
+const stepProg   = $('step-progress');
+const sideMsg    = $('side-message');
+const completion = $('completion');
+const prevBtn    = $('prev-btn');
+const nextBtn    = $('next-btn');
+const hintBtn    = $('hint-btn');
+
+// ── Text rendering ─────────────────────────────────────────────
+// Korean (and any other language) text renders natively — no typesetting
+// engine needed, unlike math_game's KaTeX-based renderLatex().
+function renderText(text, el) {
+  el.textContent = text != null ? text : '';
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+// ── Load topic list ────────────────────────────────────────────
+// ── Puzzle dropdown: grouped + word-boundary-truncated options ──
+function truncateLabel(text, max = 50) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > 20 ? cut.slice(0, lastSpace) : cut) + '…';
+}
+
+function escapeAttr(str) {
+  return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+}
+
+function puzzleOptionHtml(p, i, prefix = '') {
+  const check = solvedIds.has(p.id) ? '✓ ' : '';
+  const full  = `${prefix}${p.id} — ${p.question.plain} (${p.difficulty})`;
+  const label = `${check}${prefix}${p.id} — ${truncateLabel(p.question.plain)} (${p.difficulty})`;
+  return `<option value="${i}" title="${escapeAttr(full)}">${label}</option>`;
+}
+
+// Group by difficulty — always available, and the only sane grouping when
+// puzzles come from mixed topics (concept mode).
+function groupByDifficulty(puzzles) {
+  const order = ['easy', 'medium', 'hard'];
+  const groups = new Map();
+  puzzles.forEach((p, i) => {
+    const key = p.difficulty || 'other';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ p, i });
+  });
+  return [...groups.entries()]
+    .sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
+    .map(([key, items]) => ({ label: key.charAt(0).toUpperCase() + key.slice(1), items }));
+}
+
+// Group by chapter when every puzzle in this topic has one, else fall back
+// to difficulty — most topics don't carry chapter data yet.
+function groupForTopic(puzzles) {
+  const hasChapters = puzzles.length > 0 && puzzles.every(p => p.chapter != null);
+  if (!hasChapters) return groupByDifficulty(puzzles);
+  const groups = new Map();
+  puzzles.forEach((p, i) => {
+    const key = String(p.chapter);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ p, i });
+  });
+  return [...groups.entries()].map(([key, items]) => ({
+    label: /^\d+$/.test(key) ? `Chapter ${key}` : key.charAt(0).toUpperCase() + key.slice(1),
+    items
+  }));
+}
+
+function renderGroupedOptions(groups, prefixFn) {
+  return groups.map(g =>
+    `<optgroup label="${escapeAttr(g.label)}">` +
+    g.items.map(({ p, i }) => puzzleOptionHtml(p, i, prefixFn ? prefixFn(p) : '')).join('') +
+    `</optgroup>`
+  ).join('');
+}
+
+async function loadTopicIndex() {
+  const topic = topicSel.value;
+  try {
+    const r = await fetch(`puzzles/${topic}`);
+    const puzzles = await r.json();
+    puzzleSel.innerHTML = renderGroupedOptions(groupForTopic(puzzles));
+    puzzleSel._data = puzzles;
+  } catch(e) {
+    puzzleSel.innerHTML = '<option>Error loading</option>';
+  }
+}
+
+topicSel.addEventListener('change', loadTopicIndex);
+
+// ── Browse mode toggle ─────────────────────────────────────────
+const conceptSel  = $('concept-select');
+const conceptCount = $('concept-count');
+const tabTopic    = $('tab-topic');
+const tabConcept  = $('tab-concept');
+
+function setMode(mode) {
+  if (mode === 'topic') {
+    tabTopic.classList.add('active');
+    tabConcept.classList.remove('active');
+    topicSel.style.display   = '';
+    conceptSel.style.display = 'none';
+    conceptCount.style.display = 'none';
+    puzzleSel._dataMeta = null;
+    loadTopicIndex();
+  } else {
+    tabConcept.classList.add('active');
+    tabTopic.classList.remove('active');
+    topicSel.style.display   = 'none';
+    conceptSel.style.display = '';
+    conceptCount.style.display = '';
+    conceptSel.value = '';
+    puzzleSel.innerHTML = '<option>— Select a concept above —</option>';
+    puzzleSel._data     = null;
+    puzzleSel._dataMeta = null;
+    conceptCount.textContent = '';
+  }
+}
+
+tabTopic.addEventListener('click',   () => setMode('topic'));
+tabConcept.addEventListener('click', () => setMode('concept'));
+
+// ── Concept filter ─────────────────────────────────────────────
+const G_topicCache = {};
+
+async function preloadTopicCache() {
+  // Fetch every file TOPIC_META can reference, so a concept can never point at a
+  // topic this cache forgot to load (see TOPIC_META below — single source of truth).
+  const files = new Set(Object.values(TOPIC_META).map(tm => tm.file));
+  for (const file of files) {
+    try {
+      const r = await fetch(`puzzles/${file}`);
+      G_topicCache[file] = await r.json();
+    } catch(e) { G_topicCache[file] = []; }
+  }
+}
+
+async function loadConcepts() {
+  try {
+    const r = await fetch('puzzles/concepts.json');
+    const concepts = await r.json();
+    conceptSel.innerHTML =
+      '<option value="">— Select a concept —</option>' +
+      concepts.map((c, i) =>
+        `<option value="${i}">${c.label} (${c.puzzles.length})</option>`
+      ).join('');
+    conceptSel._data = concepts;
+  } catch(e) {}
+}
+
+// topicIndex must match the 0-based order of #topic-select's <option>s exactly —
+// it's what makes a concept-loaded puzzle's "Problem #" agree with topic-browse mode.
+const TOPIC_META = {
+  'kr1': { file: 'korean1.json', topicIndex: 0 },
+};
+
+
+conceptSel.addEventListener('change', () => {
+  const val = conceptSel.value;
+  if (val === '') {
+    puzzleSel.innerHTML = '<option>— Select a concept above —</option>';
+    puzzleSel._data     = null;
+    puzzleSel._dataMeta = null;
+    conceptCount.textContent = '';
+    return;
+  }
+  const concept = conceptSel._data[parseInt(val, 10)];
+  if (!concept) return;
+
+  const filtered = [];
+  const meta     = [];
+  for (const pid of concept.puzzles) {
+    const prefix = pid.split('-')[0];
+    const tm = TOPIC_META[prefix];
+    if (!tm) continue;
+    const arr = G_topicCache[tm.file] || [];
+    const idx = arr.findIndex(p => p.id === pid);
+    if (idx === -1) continue;
+    filtered.push(arr[idx]);
+    meta.push({ topicIndex: tm.topicIndex, puzzleIdxInTopic: idx });
+  }
+
+  puzzleSel.innerHTML = renderGroupedOptions(
+    groupByDifficulty(filtered),
+    p => `[${p.id.split('-')[0].toUpperCase()}] `
+  );
+  puzzleSel._data     = filtered;
+  puzzleSel._dataMeta = meta;
+  conceptCount.textContent = `${filtered.length} puzzle${filtered.length !== 1 ? 's' : ''}`;
+});
+
+// ── Load puzzle ────────────────────────────────────────────────
+function loadPuzzle() {
+  const puzzles = puzzleSel._data;
+  if (!puzzles) return;
+  const puzzleIndex = parseInt(puzzleSel.value, 10);
+  G.puzzle         = puzzles[puzzleIndex];
+  G.currentStep    = 0;
+  G.completedDrops = new Set();
+  completion.style.display = 'none';
+
+  const meta = puzzleSel._dataMeta;
+  const topicIndex      = meta ? meta[puzzleIndex].topicIndex        : topicSel.selectedIndex;
+  const idxInTopic      = meta ? meta[puzzleIndex].puzzleIdxInTopic  : puzzleIndex;
+  const globalNum       = topicIndex * 30 + idxInTopic + 1;
+  $('sc-num').textContent    = `#${globalNum}`;
+  $('sc-puzzle').textContent = G.puzzle.id;
+  $('puzzle-num-badge').textContent = `#${globalNum}`;
+
+  G.cleanSolve = true;
+
+  const topicPrefix = G.puzzle.id.split('-')[0];
+  const tbUrl = TEXTBOOK_MAP[topicPrefix];
+  const dgUrl = DIAGRAMS_MAP[topicPrefix];
+  const tbBar = $('textbook-link-bar');
+  const anchor = G.puzzle.chapter ? `#ch${G.puzzle.chapter}` : '';
+  const links = [];
+  if (tbUrl) links.push(`<a href="${tbUrl}${anchor}" target="_blank">📖 Read about this topic →</a>`);
+  if (dgUrl) links.push(`<a href="${dgUrl}" target="_blank">🖼 See diagrams →</a>`);
+  tbBar.innerHTML = links.join('&nbsp;·&nbsp;');
+
+  renderAll();
+  loadNotes();
+}
+
+$('load-btn').addEventListener('click', loadPuzzle);
+
+// ── SVG tooltip ────────────────────────────────────────────────
+const svgTip = document.createElement('div');
+svgTip.id = 'svg-tip';
+document.body.appendChild(svgTip);
+
+function setupSvgTooltips(container) {
+  container.addEventListener('mousemove', e => {
+    const hot = e.target.closest('[data-label]');
+    if (hot) {
+      svgTip.textContent = hot.dataset.label;
+      svgTip.style.display = 'block';
+      svgTip.style.left = (e.clientX + 14) + 'px';
+      svgTip.style.top  = (e.clientY - 36) + 'px';
+    } else {
+      svgTip.style.display = 'none';
+    }
+  });
+  container.addEventListener('mouseleave', () => { svgTip.style.display = 'none'; });
+}
+
+// ── Master render ──────────────────────────────────────────────
+function renderAll() {
+  renderQuestion();
+  renderPalette();
+  renderCurrentStep();
+}
+
+// ── Question ───────────────────────────────────────────────────
+function renderQuestion() {
+  renderText(G.puzzle.question.text, qRender);
+  qRomanization.textContent = G.puzzle.question.romanization || '';
+  qPlain.textContent = G.puzzle.question.plain;
+  const imgDiv = $('puzzle-img');
+  if (!G.puzzle.image) { imgDiv.innerHTML = ''; return; }
+
+  // Inline SVG so data-label hover events work (img tags block DOM events)
+  fetch(`puzzles/images/${G.puzzle.image}`)
+    .then(r => r.text())
+    .then(svg => {
+      imgDiv.innerHTML = svg;
+      const el = imgDiv.querySelector('svg');
+      if (el) { el.style.maxWidth = '240px'; el.style.width = '100%'; el.style.height = 'auto'; }
+      setupSvgTooltips(imgDiv);
+    })
+    .catch(() => {
+      imgDiv.innerHTML = `<img src="puzzles/images/${G.puzzle.image}" alt="diagram"/>`;
+    });
+}
+
+// ── Palette ────────────────────────────────────────────────────
+// Tap-to-select: tap a palette item to select it, then tap a drop zone to
+// place it. Works identically with mouse click or touch tap (both fire
+// 'click'), so it needs no touch-specific handling and never blocks scroll.
+let selectedPaletteId = null;
+let selectedPaletteEl = null;
+
+function clearPaletteSelection() {
+  if (selectedPaletteEl) selectedPaletteEl.classList.remove('touch-selected');
+  selectedPaletteEl = null;
+  selectedPaletteId = null;
+}
+
+function renderPalette() {
+  const pal = $('palette');
+  pal.querySelectorAll('.palette-item').forEach(el => el.remove());
+  $('palette-empty').style.display = 'none';
+
+  G.puzzle.palette.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'palette-item';
+    div.dataset.id = item.id;
+    div.draggable = true;
+    div.setAttribute('role', 'button');
+    div.setAttribute('tabindex', '0');
+    div.setAttribute('aria-label', item.description || 'Palette piece');
+
+    const math = document.createElement('span');
+    renderText(item.text, math);
+    div.appendChild(math);
+
+    const tip = document.createElement('div');
+    tip.className = 'pal-tip';
+    tip.textContent = item.description;
+    div.appendChild(tip);
+
+    div.addEventListener('dragstart', e => {
+      G.draggingId = e.currentTarget.dataset.id;
+      e.currentTarget.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    div.addEventListener('dragend', e => {
+      e.currentTarget.classList.remove('dragging');
+      G.draggingId = null;
+    });
+
+    // ── Tap/keyboard to select (mouse click, touch tap, or Enter/Space) ──
+    function toggleSelect() {
+      if (div.classList.contains('used')) return;
+      if (selectedPaletteEl === div) { clearPaletteSelection(); return; }
+      if (selectedPaletteEl) selectedPaletteEl.classList.remove('touch-selected');
+      selectedPaletteEl = div;
+      selectedPaletteId = item.id;
+      div.classList.add('touch-selected');
+    }
+    div.addEventListener('click', toggleSelect);
+    div.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSelect(); }
+    });
+
+    pal.appendChild(div);
+  });
+
+  syncPaletteUsed();
+}
+
+function syncPaletteUsed() {
+  if (!G.puzzle) return;
+  const pal = $('palette');
+  pal.querySelectorAll('.palette-item').forEach(el => {
+    const id = el.dataset.id;
+    const usedAt = visibleSteps().findIndex(s => s.paletteRef === id);
+    const used = usedAt !== -1 && usedAt < G.currentStep;
+    el.classList.toggle('used', used);
+    el.setAttribute('tabindex', used ? '-1' : '0');
+  });
+}
+
+// ── Current step ───────────────────────────────────────────────
+function renderCurrentStep() {
+  if (!G.puzzle) return;
+  clearPaletteSelection();
+  const p   = G.puzzle;
+  const vs  = visibleSteps();
+  const done = G.currentStep >= vs.length;
+
+  completion.style.display = done ? 'block' : 'none';
+  if (done) {
+    const lastStep = p.steps[p.steps.length - 1];
+    stepEq.innerHTML = '';
+    renderText(lastStep.toText, stepEq);
+    stepDesc.textContent = lastStep.description;
+    stepProg.textContent = `Step ${vs.length} of ${vs.length}`;
+    stepBox.classList.add('auto-step');
+    autoLabel.textContent = '';
+    hideSideMsg();
+    syncPaletteUsed();
+    updateNavButtons();
+    return;
+  }
+
+  const step    = vs[G.currentStep];
+  const isAuto  = !step.paletteRef;
+  const targets = step.dropTargets || [];
+
+  stepBox.classList.toggle('auto-step', isAuto);
+  autoLabel.textContent = '';
+
+  stepEq.innerHTML = '';
+  if (targets.length === 0) {
+    renderText(step.toText, stepEq);
+  } else {
+    buildDropZoneEquation(step.fromText, targets, stepEq);
+  }
+
+  stepDesc.textContent = step.description;
+  stepProg.textContent = `Step ${G.currentStep + 1} of ${vs.length}`;
+  hideSideMsg();
+  updateNavButtons();
+  syncPaletteUsed();
+}
+
+// ── Build phrase with inline drop zones ─────────────────────────
+// Finds each target substring in fullText (same indexOf-based matching
+// math_game uses for LaTeX), wraps it in a <span class="drop-zone">, and
+// escapes everything else — plain HTML, no typesetting engine required.
+function buildDropZoneEquation(fullText, targets, container) {
+  const positions = [];
+  for (let i = 0; i < targets.length; i++) {
+    const pos = fullText.indexOf(targets[i]);
+    if (pos !== -1) positions.push({ pos, end: pos + targets[i].length, idx: i, target: targets[i] });
+  }
+  positions.sort((a, b) => a.pos - b.pos);
+
+  let html = '';
+  let cur = 0;
+  for (const seg of positions) {
+    html += escapeHtml(fullText.slice(cur, seg.pos));
+    const done = G.completedDrops.has(seg.idx);
+    html += `<span class="drop-zone${done ? ' done' : ''}" data-dz-idx="${seg.idx}" role="button" ` +
+            `tabindex="${done ? '-1' : '0'}" aria-label="Drop zone ${seg.idx + 1}">${escapeHtml(seg.target)}</span>`;
+    cur = seg.end;
+  }
+  html += escapeHtml(fullText.slice(cur));
+  container.innerHTML = html;
+
+  targets.forEach((_, i) => {
+    const dz = container.querySelector(`.drop-zone[data-dz-idx="${i}"]`);
+    if (dz) setupDropZone(dz, i);
+  });
+}
+
+function setupDropZone(dz, dzIdx) {
+  dz.addEventListener('dragover', e => {
+    if (!G.completedDrops.has(dzIdx)) {
+      e.preventDefault();
+      dz.classList.add('drag-over');
+    }
+  });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('drag-over');
+    if (G.completedDrops.has(dzIdx)) return;
+    handleDrop(dz, dzIdx, G.draggingId);
+  });
+
+  // Tap/keyboard-to-place: completes the pending selected palette item.
+  function placeSelected() {
+    if (G.completedDrops.has(dzIdx) || !selectedPaletteId) return;
+    const step = visibleSteps()[G.currentStep];
+    const wasCorrect = step && step.paletteRef === selectedPaletteId;
+    handleDrop(dz, dzIdx, selectedPaletteId);
+    if (wasCorrect) clearPaletteSelection();
+  }
+  dz.addEventListener('click', placeSelected);
+  dz.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); placeSelected(); }
+  });
+}
+
+function handleDrop(dz, dzIdx, paletteId) {
+  const step = visibleSteps()[G.currentStep];
+  clearHint();
+
+  if (step.paletteRef === paletteId) {
+    // Correct
+    dz.classList.add('correct-drop');
+    G.completedDrops.add(dzIdx);
+    dz.classList.add('done');
+    dz.setAttribute('tabindex', '-1');
+
+    // Stamp the operation onto the zone so the user sees it applied to both sides
+    const palItem = G.puzzle.palette.find(p => p.id === paletteId);
+    if (palItem) {
+      const badge = document.createElement('span');
+      badge.className = 'drop-stamp';
+      badge.textContent = palItem.text;
+      dz.appendChild(badge);
+    }
+
+    const remaining = (step.dropTargets || []).length - G.completedDrops.size;
+    if (remaining > 0) {
+      // More drops needed — show the other-side message
+      const labels = step.dropSideLabels || [];
+      const nextLabel = labels.find((_, i) => !G.completedDrops.has(i)) || 'the other side';
+      showSideMsg(`✓ Good — now apply to ${nextLabel} too!`);
+      // Highlight remaining drop zones
+      stepEq.querySelectorAll('.drop-zone:not(.done)').forEach(el => {
+        el.classList.add('hint-target');
+      });
+    } else {
+      // All drops done — advance after brief pause
+      hideSideMsg();
+      setTimeout(advanceStep, 450);
+    }
+  } else {
+    // Wrong palette item
+    dz.classList.add('wrong-drop');
+    setTimeout(() => dz.classList.remove('wrong-drop'), 380);
+    showSideMsg('✗ Not that one — check the step description below.', true);
+    wrongMsgTimer = setTimeout(hideSideMsg, 1800);
+  }
+}
+
+function cancelAnimation() {
+  G.animating = false;
+  document.querySelectorAll('.ghost-drag').forEach(el => el.remove());
+}
+
+function advanceStep() {
+  cancelAnimation();
+  G.stepVer++;
+  stepEq.classList.add('fading');
+  setTimeout(() => {
+    G.currentStep++;
+    G.completedDrops = new Set();
+    clearHint();
+    if (G.currentStep >= visibleSteps().length) {
+      G.score.solved++;
+      $('sc-solved').textContent = G.score.solved;
+      if (G.cleanSolve) {
+        G.score.streak++;
+        if (G.score.streak > G.score.bestStreak) {
+          G.score.bestStreak = G.score.streak;
+          $('sc-best').textContent = G.score.bestStreak;
+        }
+      } else {
+        G.score.streak = 0;
+      }
+      $('sc-streak').textContent = G.score.streak > 0 ? `🔥${G.score.streak}` : '0';
+      markPuzzleSolved(G.puzzle.id);
+      saveScore();
+    }
+    renderCurrentStep();
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      stepEq.classList.remove('fading');
+    }));
+  }, 400);
+}
+
+// ── Hint / Give Up ─────────────────────────────────────────────
+function markHintUsed() {
+  G.score.hints++;
+  $('sc-hints').textContent = G.score.hints;
+  G.cleanSolve = false;
+  G.score.streak = 0;
+  $('sc-streak').textContent = '0';
+  saveScore();
+}
+
+function activateHint() {
+  if (!G.puzzle) return;
+  const step = visibleSteps()[G.currentStep];
+  if (!step || !step.paletteRef) return;
+
+  markHintUsed();
+
+  // Highlight palette item
+  const palItem = $('palette').querySelector(`[data-id="${step.paletteRef}"]`);
+  if (palItem) palItem.classList.add('hint-highlight');
+
+  // Highlight all remaining drop zones and show message
+  const targets = step.dropTargets || [];
+  const labels  = step.dropSideLabels || [];
+  const remaining = targets.filter((_, i) => !G.completedDrops.has(i));
+
+  stepEq.querySelectorAll('.drop-zone:not(.done)').forEach(el => {
+    el.classList.add('hint-target');
+  });
+
+  if (remaining.length > 1) {
+    showSideMsg(`Drop onto both sides of the equation`);
+  } else if (remaining.length === 1 && G.completedDrops.size > 0) {
+    const idx = targets.findIndex((_, i) => !G.completedDrops.has(i));
+    const label = labels[idx] || 'the other side';
+    showSideMsg(`Now apply to ${label} too!`);
+  }
+}
+
+function clearHint() {
+  $('palette').querySelectorAll('.hint-highlight').forEach(el => el.classList.remove('hint-highlight'));
+  stepEq.querySelectorAll('.hint-target').forEach(el => el.classList.remove('hint-target'));
+}
+
+$('hint-btn').addEventListener('click', activateHint);
+
+// ── Side message ───────────────────────────────────────────────
+let wrongMsgTimer = null;
+
+function showSideMsg(text, isWrong = false) {
+  clearTimeout(wrongMsgTimer);
+  sideMsg.textContent = text;
+  sideMsg.classList.toggle('wrong', isWrong);
+  sideMsg.classList.remove('hidden-msg');
+}
+function hideSideMsg() {
+  clearTimeout(wrongMsgTimer);
+  sideMsg.classList.add('hidden-msg');
+  sideMsg.classList.remove('wrong');
+  sideMsg.textContent = '';
+}
+
+// ── Navigation ─────────────────────────────────────────────────
+function goNext() {
+  if (!G.puzzle) return;
+  const step = visibleSteps()[G.currentStep];
+  if (!step) return;
+  // Auto-advance only if no drops required
+  if (!step.paletteRef) advanceStep();
+}
+
+function goPrev() {
+  if (!G.puzzle || G.currentStep <= 0) return;
+  cancelAnimation();
+  G.stepVer++;
+  G.currentStep--;
+  G.completedDrops = new Set();
+  clearHint();
+  renderCurrentStep();
+}
+
+function updateNavButtons() {
+  prevBtn.disabled = !G.puzzle || G.currentStep <= 0;
+  const step = visibleSteps()[G.currentStep];
+  nextBtn.disabled = !G.puzzle || !step || G.currentStep >= visibleSteps().length;
+  hintBtn.disabled = !step || !step.paletteRef;
+}
+
+prevBtn.addEventListener('click', goPrev);
+nextBtn.addEventListener('click', playNextStep);
+
+$('reset-btn').addEventListener('click', () => {
+  if (!G.puzzle) return;
+  G.currentStep    = 0;
+  G.completedDrops = new Set();
+  G.cleanSolve     = true;
+  clearHint();
+  completion.style.display = 'none';
+  renderAll();
+});
+
+$('final-btn').addEventListener('click', () => {
+  if (!G.puzzle) return;
+  const last = G.puzzle.steps[G.puzzle.steps.length - 1];
+  // Show final answer in step box
+  stepEq.innerHTML = '';
+  renderText(last.toText, stepEq);
+  stepDesc.textContent = 'Final answer';
+  const _vs = visibleSteps();
+  stepProg.textContent = `Step ${_vs.length} of ${_vs.length}`;
+  stepBox.classList.add('auto-step');
+  autoLabel.textContent = '';
+  hideSideMsg();
+  completion.style.display = 'block';
+  G.currentStep    = visibleSteps().length;
+  G.completedDrops = new Set();
+  syncPaletteUsed();
+  updateNavButtons();
+});
+
+// ── Animated right-arrow solve ─────────────────────────────────
+function flyGhost(fromEl, toEl, ver, onArrive) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (G.stepVer === ver) onArrive();
+    return;
+  }
+  const fr = fromEl.getBoundingClientRect();
+  const tr = toEl.getBoundingClientRect();
+
+  const ghost = document.createElement('div');
+  ghost.className = 'ghost-drag';
+  Object.assign(ghost.style, {
+    left: fr.left + 'px', top: fr.top + 'px',
+    width: fr.width + 'px', height: fr.height + 'px',
+    opacity: '0.92',
+  });
+  const inner = fromEl.querySelector('span');
+  if (inner) ghost.innerHTML = inner.outerHTML;
+  document.body.appendChild(ghost);
+
+  const dx = tr.left + (tr.width  - fr.width)  / 2 - fr.left;
+  const dy = tr.top  + (tr.height - fr.height) / 2 - fr.top;
+
+  // Double-rAF ensures the browser paints the start position first
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    ghost.style.transition = 'transform 2s cubic-bezier(0.4, 0, 0.2, 1)';
+    ghost.style.transform  = `translate(${dx}px, ${dy}px)`;
+  }));
+
+  setTimeout(() => {
+    ghost.style.transition = 'opacity 0.15s';
+    ghost.style.opacity = '0';
+    setTimeout(() => {
+      ghost.remove();
+      if (G.stepVer === ver) onArrive();
+    }, 160);
+  }, 2000);
+}
+
+function animatedSolve() {
+  if (G.animating) return;
+  const step = visibleSteps()[G.currentStep];
+  if (!step || !step.paletteRef) return;
+
+  const palItem   = $('palette').querySelector(`[data-id="${step.paletteRef}"]`);
+  if (!palItem) return;
+  const dropZones = Array.from(stepEq.querySelectorAll('.drop-zone:not(.done)'));
+  if (!dropZones.length) return;
+
+  markHintUsed();
+
+  G.animating = true;
+  const ver = G.stepVer;
+
+  // Phase 1: highlight both for 700 ms so the user can see what will happen
+  palItem.classList.add('hint-highlight');
+  dropZones.forEach(dz => dz.classList.add('hint-target'));
+
+  setTimeout(() => {
+    if (G.stepVer !== ver) { G.animating = false; return; }
+    palItem.classList.remove('hint-highlight');
+    dropZones.forEach(dz => dz.classList.remove('hint-target'));
+
+    // Phase 2: fly ghost from palette item to first drop zone
+    flyGhost(palItem, dropZones[0], ver, () => {
+      G.animating = false;
+      // Complete all uncompleted drops for this step
+      dropZones.forEach(dz => {
+        const idx = parseInt(dz.dataset.dzIdx);
+        if (!isNaN(idx) && !G.completedDrops.has(idx)) {
+          handleDrop(dz, idx, step.paletteRef);
+        }
+      });
+    });
+  }, 700);
+}
+
+function playNextStep() {
+  if (!G.puzzle || G.animating) return;
+  const step = visibleSteps()[G.currentStep];
+  if (!step) return;
+  if (step.paletteRef) {
+    animatedSolve();
+  } else {
+    advanceStep();
+  }
+}
+
+// ── Keyboard ───────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (notesModal.classList.contains('open')) return;
+  if (e.key === 'ArrowRight') playNextStep();
+  if (e.key === 'ArrowLeft')  goPrev();
+});
+
+// ── Gamer Notes ────────────────────────────────────────────────
+const notesModal    = $('notes-modal');
+const notesTextarea = $('notes-textarea');
+const notesStatus   = $('notes-status');
+const notesBtn      = $('notes-btn');
+const notesPuzzleTitle = $('notes-puzzle-title');
+
+let _notesSaveTimer = null;
+
+function notesKey() {
+  return G.puzzle ? `notes.${G.puzzle.id}` : null;
+}
+
+function loadNotes() {
+  const key = notesKey();
+  notesTextarea.value = key ? (localStorage.getItem(key) || '') : '';
+  updateNotesBadge();
+  notesStatus.textContent = '';
+  if (G.puzzle) notesPuzzleTitle.textContent = G.puzzle.id;
+  setNotesMode('edit');
+}
+
+function saveNotes() {
+  const key = notesKey();
+  if (!key) return;
+  const val = notesTextarea.value;
+  if (val.trim()) {
+    localStorage.setItem(key, val);
+  } else {
+    localStorage.removeItem(key);
+  }
+  updateNotesBadge();
+  notesStatus.textContent = 'Saved';
+  setTimeout(() => { if (notesStatus.textContent === 'Saved') notesStatus.textContent = ''; }, 1800);
+}
+
+function updateNotesBadge() {
+  const key = notesKey();
+  const hasNote = key && !!localStorage.getItem(key);
+  notesBtn.classList.toggle('has-notes', hasNote);
+}
+
+function exportAllNotes() {
+  const entries = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('notes.')) {
+      entries.push([key.slice('notes.'.length), localStorage.getItem(key)]);
+    }
+  }
+  if (!entries.length) return;
+
+  entries.sort((a, b) => a[0].localeCompare(b[0]));
+  const lines = ['=== Language Game — Puzzle Notes ===', 'Exported: ' + new Date().toLocaleDateString(), ''];
+  entries.forEach(([id, text]) => {
+    lines.push(`--- ${id} ---`);
+    lines.push(text.trim());
+    lines.push('');
+  });
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'math_game_notes.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+const notesPreview = $('notes-preview');
+const URL_RE = /https?:\/\/[^\s<>"']+/g;
+
+function renderNotesPreview() {
+  const raw = notesTextarea.value;
+  if (!raw.trim()) {
+    notesPreview.innerHTML = '<span style="color:var(--muted)">Nothing to preview yet.</span>';
+    return;
+  }
+  // Escape HTML, then linkify URLs
+  const escaped = raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  notesPreview.innerHTML = escaped.replace(URL_RE,
+    url => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`
+  );
+}
+
+// Edit / Preview tab toggle
+const notesTabEdit    = $('notes-tab-edit');
+const notesTabPreview = $('notes-tab-preview');
+
+function setNotesMode(mode) {
+  if (mode === 'preview') {
+    notesTabPreview.classList.add('active');
+    notesTabEdit.classList.remove('active');
+    notesTextarea.style.display = 'none';
+    notesPreview.classList.add('visible');
+    renderNotesPreview();
+  } else {
+    notesTabEdit.classList.add('active');
+    notesTabPreview.classList.remove('active');
+    notesPreview.classList.remove('visible');
+    notesTextarea.style.display = '';
+    notesTextarea.focus();
+  }
+}
+
+notesTabEdit.addEventListener('click',    () => setNotesMode('edit'));
+notesTabPreview.addEventListener('click', () => setNotesMode('preview'));
+
+notesTextarea.addEventListener('input', () => {
+  notesStatus.textContent = '…';
+  clearTimeout(_notesSaveTimer);
+  _notesSaveTimer = setTimeout(saveNotes, 500);
+});
+
+notesBtn.addEventListener('click', () => {
+  notesModal.classList.add('open');
+  setNotesMode('edit');
+});
+
+$('notes-close').addEventListener('click', () => notesModal.classList.remove('open'));
+
+notesModal.addEventListener('click', e => {
+  if (e.target === notesModal) notesModal.classList.remove('open');
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && notesModal.classList.contains('open')) {
+    notesModal.classList.remove('open');
+  }
+});
+
+$('notes-clear').addEventListener('click', () => {
+  if (!notesTextarea.value.trim()) return;
+  if (!confirm('Clear all notes for this puzzle?')) return;
+  notesTextarea.value = '';
+  saveNotes();
+});
+
+$('notes-export').addEventListener('click', exportAllNotes);
+
+// ── Init ───────────────────────────────────────────────────────
+(async () => {
+  loadScore();
+  await loadTopicIndex();
+  await Promise.all([preloadTopicCache(), loadConcepts()]);
+})();
+</script>
+<script src="theme-toggle.js"></script>
+<script src="textbook-switcher.js"></script>
+</body>
+</html>

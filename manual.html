@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Language Game — Player Manual</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0d0d1a;
+      --surface: #151528;
+      --panel:   #1c1c35;
+      --border:  #2e2e55;
+      --accent:  #5c8aff;
+      --correct: #3ecf8e;
+      --hint:    #ffb830;
+      --text:    #e0e0f0;
+      --muted:   #8a8ab5;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, sans-serif;
+      min-height: 100vh;
+      padding: 48px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 740px;
+    }
+
+    header {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    header a {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    header a:hover { color: var(--accent); }
+
+    h2 {
+      font-size: 0.7rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--hint);
+      margin-bottom: 28px;
+    }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px 36px;
+      margin-bottom: 24px;
+    }
+
+    section h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    p {
+      line-height: 1.75;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .key {
+      display: inline-block;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 7px;
+      font-size: 0.82rem;
+      font-family: monospace;
+      color: var(--hint);
+      vertical-align: baseline;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 8px;
+      font-size: 0.82rem;
+      color: var(--correct);
+    }
+
+    .back {
+      display: inline-block;
+      margin-top: 36px;
+      padding: 10px 24px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .back:hover { opacity: 0.85; }
+  
+    [data-theme="light"] {
+      --bg:      #f5f0e4;
+      --surface: #faf7ee;
+      --panel:   #ede8d8;
+      --border:  #ccc6b4;
+      --text:    #18140c;
+      --muted:   #3e3c60;
+      --accent:  #2858c8;
+      --correct: #115238;
+      --hint:    #6e4a00;
+      --wrong:   #cc2040;
+    }
+    [data-theme="light"] section h3 { color: #18140c; }
+    [data-theme="light"] .chapter-num { color: #3e3c60; }
+</style>
+  <script>(function(){var t=localStorage.getItem('lang-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme:light)').matches)?'light':'dark');document.documentElement.setAttribute('data-theme',t);}());</script>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Language Game</h1>
+    <a href="index.html">← Back to game</a>
+    <a href="textbook_korean1.html" style="font-size:0.85rem;color:var(--muted);text-decoration:none;margin-left:auto">Korean I Textbook →</a>
+  </header>
+
+  <h2>Player Manual — Chapter 1: Solving a Puzzle</h2>
+
+  <section>
+    <h3>Choosing a Puzzle</h3>
+    <p>
+      The picker at the top of the screen has two browse modes, selected with the
+      <strong>By Topic</strong> and <strong>By Concept</strong> toggle.
+      In <strong>By Topic</strong> mode, choose a subject — currently just Korean I, with
+      more languages and follow-on courses planned — then pick a specific problem from the
+      list. Problems are labeled easy, medium, or hard, and a puzzle you've already solved
+      is marked with a checkmark. Press <strong>Load Puzzle</strong> to begin.
+    </p>
+  </section>
+
+  <section>
+    <h3>Browsing by Concept</h3>
+    <p>
+      <strong>By Concept</strong> mode will surface every puzzle that involves a particular
+      grammar point across topics — for example, every particle-fill puzzle involving 이/가
+      regardless of which course it comes from. It's wired up but empty for now, since
+      there's only one topic so far; it becomes useful once Korean II or another language
+      is added.
+    </p>
+  </section>
+
+  <section>
+    <h3>Reading the Step</h3>
+    <p>
+      Every puzzle is broken into a series of steps that walk you through the phrase one
+      move at a time. The current step is displayed in the large panel, with a romanized
+      pronunciation guide shown in italics beneath the question.
+      Informational steps show a completed transformation — press <span class="key">→</span>
+      or <strong>Next →</strong> to continue when you are ready.
+      Interactive steps contain one or more dashed-border <strong>drop zones</strong>
+      waiting for you to fill them in.
+      The step description below the panel tells you what the move is trying to accomplish.
+    </p>
+  </section>
+
+  <section>
+    <h3>Making a Move</h3>
+    <p>
+      The <strong>Palette</strong> on the left holds the pieces available for this step. On a
+      mouse, drag the correct piece and drop it onto the matching drop zone.
+      On a touch device (or with a mouse, if you prefer), tap a palette piece to select it —
+      it gets a highlighted border — then tap the drop zone you want to place it in.
+      If your choice is right the zone turns green; if it is wrong it flashes red with a short
+      message telling you to check the step description, and you can try again. Some steps
+      require you to drop the same piece into more than one zone — the game will prompt you
+      when another zone still needs to be filled. Once all drop zones in a step are satisfied
+      the puzzle advances to the next step on its own.
+    </p>
+  </section>
+
+  <section>
+    <h3>Keyboard Navigation and the Animated Demo</h3>
+    <p>
+      You can move through the puzzle entirely with the keyboard. Every step — informational
+      or interactive — waits for you before advancing. Press <span class="key">→</span> to
+      move forward: on an informational step it simply reveals the next transformation; on
+      an interactive step it triggers the animated demo — the correct palette piece is
+      highlighted, the target drop zone glows, and the piece flies into place over two
+      seconds. Press <span class="key">←</span> at any time to retreat one step, cancelling
+      any animation in progress. The <strong>Next →</strong> and <strong>← Prev</strong>
+      buttons behave identically to the arrow keys. Use <strong>Give Up This Step</strong>
+      if you are stuck and want the answer revealed — this increments your hint count.
+    </p>
+  </section>
+
+  <section>
+    <h3>Finishing and Scoring</h3>
+    <p>
+      After the last step the completion screen appears. Press <strong>Final Answer</strong>
+      at any point to jump straight there if you are confident you understand the solution.
+      Your score bar at the top tracks puzzles solved, hints used, your current streak, and
+      your best streak — these are saved in the browser, so they carry over even after you
+      close the tab or reload. Use <strong>Reset</strong> to restart the current puzzle from
+      the beginning whenever you want more practice. To try a different problem, just pick a
+      new one from the dropdowns and load it — your totals carry over.
+    </p>
+  </section>
+
+  <section>
+    <h3>Taking Notes</h3>
+    <p>
+      Every puzzle has its own private notepad. Click the <strong>📝 Notes</strong> button
+      in the controls bar to open it — you can jot down working steps, formulas, observations,
+      or links to reference material. Notes save automatically as you type, so there is no Save
+      button to press. An amber dot on the Notes button signals that the current puzzle has
+      notes stored. You can clear a puzzle's notes at any time with the
+      <strong>Clear notes</strong> button, or download every note you've written across every
+      puzzle as one text file with <strong>↓ Export all</strong>. Press <span class="key">Esc</span>
+      or click outside the notepad to close it without losing anything.
+    </p>
+    <p>
+      The notepad has two tabs. <strong>Edit</strong> is a plain text area where you write
+      freely. Switch to <strong>Preview</strong> to see the note rendered with any URLs
+      converted into clickable links that open in a new browser tab — useful for pasting a
+      Khan Academy page, a Wikipedia article, or any other reference you want to revisit later.
+      Switching to a new puzzle always returns the notepad to Edit mode.
+    </p>
+  </section>
+
+  <h2>Player Manual — Chapter 2: Using the Textbooks</h2>
+
+  <section>
+    <h3>Reading a Textbook</h3>
+    <p>
+      Every subject has a full textbook — reach one from the game's header links, from the
+      "📖 Read about this topic →" link that appears once you load a puzzle, or from the tab
+      bar of another textbook. That tab bar sits below the title on every textbook page and
+      lets you jump straight from one subject to another; it scrolls horizontally if it
+      doesn't fit your screen. Each textbook has a table of contents you can jump back to at
+      any time, and if you follow a puzzle's deep link into the middle of a chapter, a
+      "↩ Back to where I was" button appears so you can return to your place in the puzzle
+      afterward.
+    </p>
+  </section>
+
+  <section>
+    <h3>Glossary Terms</h3>
+    <p>
+      Key terms are underlined throughout each textbook. On a desktop, hover over one to see
+      its definition; on a touch device, tap the term once to open the definition and tap
+      again (or tap anywhere else) to close it.
+    </p>
+  </section>
+
+  <section>
+    <h3>Sticky Notes</h3>
+    <p>
+      Every formula, example, and definition box has a small <span class="key">✎</span>
+      button in its corner. Click it to open a note for just that box — useful for writing a
+      reminder, a worked-out variant, or a question to come back to. Notes save automatically
+      as you type and persist in your browser between visits. A toolbar on the page lets you
+      download every note you've written in that textbook as a single text file with the
+      <strong>↓ Export</strong> button.
+    </p>
+  </section>
+
+  <section>
+    <h3>Ask AI Tutor</h3>
+    <p>
+      Click the <strong>Ask AI</strong> button in a textbook's header to open a chat modal
+      that already knows which chapter section you're currently reading. The first time you
+      use it, you'll be asked to paste in a free Gemini API key from
+      <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>
+      — it's stored only in your browser and sent directly to Google, never through this site.
+      Your conversation is kept if you close the modal and reopen it later in the same visit,
+      so you can step away to re-read a formula without losing the thread. Click
+      <strong>new conversation</strong> in the modal's footer whenever you want to start over.
+    </p>
+  </section>
+
+  <section>
+    <h3>Diagram Pages</h3>
+    <p>
+      Some subjects have a companion diagrams page with interactive, step-through visual
+      walkthroughs of key ideas — for Korean, this is planned for Hangul stroke order and
+      syllable-block assembly. Reach one from its textbook's "Diagrams →" header link once
+      it exists, or browse every subject's diagrams from the
+      <a href="diagrams.html">Diagrams hub</a>.
+    </p>
+  </section>
+
+  <a class="back" href="index.html">Play Now →</a>
+
+</div>
+<script src="theme-toggle.js"></script>
+</body>
+</html>

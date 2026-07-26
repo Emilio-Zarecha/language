@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Korean I — Language Game Textbook</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg:#0d0d1a; --surface:#151528; --panel:#1c1c35; --border:#2e2e55; --accent:#5c8aff; --correct:#3ecf8e; --hint:#ffb830; --text:#e0e0f0; --muted:#8a8ab5; }
+    body { background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; min-height:100vh; padding:48px 24px 80px; display:flex; flex-direction:column; align-items:center; }
+    .page { width:100%; max-width:820px; }
+    header { display:flex; align-items:baseline; gap:16px; margin-bottom:12px; }
+    header h1 { font-size:1.5rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+    header a { font-size:0.85rem; color:var(--muted); text-decoration:none; }
+    header a:hover { color:var(--accent); }
+    .subtitle { font-size:0.75rem; color:var(--muted); margin-bottom:36px; }
+    .subtitle a { color:var(--muted); }
+    .subtitle a:hover { color:var(--accent); }
+    nav { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:24px 32px; margin-bottom:32px; }
+    nav h2 { font-size:0.7rem; letter-spacing:.18em; text-transform:uppercase; color:var(--hint); margin-bottom:16px; }
+    nav ol { padding-left:20px; display:grid; grid-template-columns:1fr 1fr; gap:6px 32px; }
+    nav li { font-size:0.9rem; }
+    nav a { color:var(--accent); text-decoration:none; }
+    nav a:hover { text-decoration:underline; }
+    section { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:32px 36px; margin-bottom:24px; scroll-margin-top:24px; }
+    section h3 { font-size:1.05rem; font-weight:700; color:var(--accent); margin-bottom:6px; }
+    .chapter-num { font-size:0.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:14px; }
+    p { line-height:1.8; color:var(--text); font-size:0.95rem; margin-bottom:14px; }
+    p:last-child { margin-bottom:0; }
+    .formula { background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:8px; padding:14px 20px; margin:16px 0; }
+    .formula .label { font-size:0.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--hint); margin-bottom:8px; }
+    .formula p { margin-bottom:0; font-size:0.9rem; line-height:1.9; }
+    .example { background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--correct); border-radius:8px; padding:14px 20px; margin:16px 0; }
+    .example .label { font-size:0.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--correct); margin-bottom:10px; }
+    .example-step { display:flex; align-items:baseline; gap:12px; padding:4px 0; font-size:0.92rem; line-height:1.7; }
+    .example-step .why { color:var(--muted); font-size:0.82rem; min-width:200px; }
+    .key { color:var(--hint); font-weight:600; }
+    .back { display:inline-block; margin-top:36px; padding:10px 24px; background:var(--accent); color:#fff; border-radius:8px; text-decoration:none; font-size:0.9rem; font-weight:600; }
+    .back:hover { opacity:0.85; }
+    @media (max-width:600px) { nav ol { grid-template-columns:1fr; } section { padding:24px 20px; } .example-step { flex-direction:column; gap:2px; } }
+    .toc-back { text-align: right; margin-top: 1.5rem; padding-top: 0.9rem;
+                border-top: 1px solid var(--panel, var(--border)); }
+    .toc-back a { color: var(--muted); font-size: 0.82rem; text-decoration: none;
+                  letter-spacing: 0.03em; }
+    .toc-back a:hover { color: var(--accent); }
+
+    /* ── Hangul-specific ───────────────────────────────────────── */
+    .letter-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(90px, 1fr)); gap:10px; margin:16px 0; }
+    .letter-card { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:14px 8px; text-align:center; }
+    .letter-card .hangul { font-size:2rem; line-height:1.2; }
+    .letter-card .roman { font-size:0.78rem; color:var(--muted); margin-top:4px; font-style:italic; }
+    .placeholder-note { color:var(--muted); font-style:italic; font-size:0.9rem; }
+
+    [data-theme="light"] {
+      --bg:      #f5f0e4;
+      --surface: #faf7ee;
+      --panel:   #ede8d8;
+      --border:  #ccc6b4;
+      --text:    #18140c;
+      --muted:   #3e3c60;
+      --accent:  #2858c8;
+      --correct: #115238;
+      --hint:    #6e4a00;
+      --wrong:   #cc2040;
+    }
+    [data-theme="light"] section h3 { color: #18140c; }
+    [data-theme="light"] .chapter-num { color: #3e3c60; }
+</style>
+  <script>(function(){var t=localStorage.getItem('lang-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme:light)').matches)?'light':'dark');document.documentElement.setAttribute('data-theme',t);}());</script>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Korean I</h1>
+    <a href="index.html">← Back to game</a>
+  </header>
+  <p class="subtitle">
+    An introductory course in Korean — Hangul, basic grammar, and everyday conversation.
+  </p>
+
+  <nav id="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#ch1">Hangul: Vowels</a></li>
+      <li><a href="#ch2">Hangul: Consonants &amp; Syllable Blocks</a></li>
+      <li><a href="#ch3">Greetings &amp; Introductions</a></li>
+      <li><a href="#ch4">Nouns &amp; the Copula (이다)</a></li>
+      <li><a href="#ch5">Topic &amp; Subject Particles (은/는, 이/가)</a></li>
+      <li><a href="#ch6">Object Particle &amp; Present Tense</a></li>
+      <li><a href="#ch7">Existence &amp; Location (있다/없다)</a></li>
+      <li><a href="#ch8">Numbers &amp; Counters</a></li>
+      <li><a href="#ch9">Negation</a></li>
+      <li><a href="#ch10">Past Tense</a></li>
+      <li><a href="#ch11">Speech Levels &amp; Honorifics</a></li>
+      <li><a href="#ch12">Questions &amp; Connectors</a></li>
+    </ol>
+  </nav>
+
+  <!-- ── 1. Hangul: Vowels ──────────────────────────────────────────── -->
+  <section id="ch1">
+    <div class="chapter-num">Chapter 1</div>
+    <h3>Hangul: Vowels</h3>
+
+    <p>
+      Korean is written in <span class="key">Hangul</span> (한글), an alphabet designed
+      in 1443 specifically to be learned quickly — unlike the thousands of characters in
+      Chinese or Japanese kanji, Hangul has just 24 basic letters, and most learners can
+      read it aloud within a few hours. This course teaches Hangul directly from the
+      start, rather than leaning on romanization (writing Korean sounds with English
+      letters) as a crutch — romanization is shown alongside each word only as a
+      pronunciation guide, never as a replacement for the real script, because habits
+      built on romanization are hard to unlearn later.
+    </p>
+
+    <p>
+      <strong>Vowels first.</strong> Every Korean syllable needs at least one vowel.
+      Basic vowels are built from three elements: a horizontal line (representing the
+      earth), a vertical line (representing a standing person), and a dot (representing
+      the sun) — in modern printed Hangul the dot has become a short stroke attached to
+      the line. Vowels with the stroke on the outside (right or top) are pronounced with
+      the mouth more open; this course will return to that pattern once you've learned
+      the shapes themselves.
+    </p>
+
+    <div class="formula">
+      <div class="label">The 10 basic vowels</div>
+      <div class="letter-grid">
+        <div class="letter-card" data-audio="a" data-audio-group="vowels"><div class="hangul">ㅏ</div><div class="roman">a</div></div>
+        <div class="letter-card" data-audio="ya" data-audio-group="vowels"><div class="hangul">ㅑ</div><div class="roman">ya</div></div>
+        <div class="letter-card" data-audio="eo" data-audio-group="vowels"><div class="hangul">ㅓ</div><div class="roman">eo</div></div>
+        <div class="letter-card" data-audio="yeo" data-audio-group="vowels"><div class="hangul">ㅕ</div><div class="roman">yeo</div></div>
+        <div class="letter-card" data-audio="o" data-audio-group="vowels"><div class="hangul">ㅗ</div><div class="roman">o</div></div>
+        <div class="letter-card" data-audio="yo" data-audio-group="vowels"><div class="hangul">ㅛ</div><div class="roman">yo</div></div>
+        <div class="letter-card" data-audio="u" data-audio-group="vowels"><div class="hangul">ㅜ</div><div class="roman">u</div></div>
+        <div class="letter-card" data-audio="yu" data-audio-group="vowels"><div class="hangul">ㅠ</div><div class="roman">yu</div></div>
+        <div class="letter-card" data-audio="eu" data-audio-group="vowels"><div class="hangul">ㅡ</div><div class="roman">eu</div></div>
+        <div class="letter-card" data-audio="i" data-audio-group="vowels"><div class="hangul">ㅣ</div><div class="roman">i</div></div>
+      </div>
+    </div>
+
+    <div class="formula audio-drill" data-audio-group="vowels"
+         data-audio-pool="a:ㅏ,ya:ㅑ,eo:ㅓ,yeo:ㅕ,o:ㅗ,yo:ㅛ,u:ㅜ,yu:ㅠ,eu:ㅡ,i:ㅣ">
+      <div class="label">Practice — guess the vowel</div>
+      <p>
+        A random vowel appears below with no romanization. Try to recall its
+        sound — say it out loud — then click it to check yourself. The game
+        can't tell you whether you said it correctly; it's just a listening
+        drill. About two seconds after it finishes playing, a new vowel
+        appears automatically.
+      </p>
+      <div class="audio-drill-card"></div>
+      <div class="audio-drill-controls">
+        <button type="button" class="audio-drill-btn audio-drill-start">▶ Start Practice</button>
+        <button type="button" class="audio-drill-btn audio-drill-stop" style="display:none">■ Stop</button>
+      </div>
+    </div>
+
+    <p>
+      <strong>Bright and dark vowels.</strong> Korean grammar (starting in Chapter 6)
+      groups vowels into two families: <span class="key">bright vowels</span>
+      (ㅏ, ㅗ, and the ones built from them) and <span class="key">dark vowels</span>
+      (everything else). Which family a verb stem's vowel belongs to determines which
+      grammar ending attaches to it — this is called <span class="key">vowel harmony</span>,
+      and it's worth starting to notice now, well before it matters for grammar.
+    </p>
+
+    <p>
+      <strong>Vowels never stand alone in writing.</strong> Every vowel is written
+      combined with a consonant into a syllable block — even when a syllable has no real
+      consonant sound, Korean writes a silent placeholder consonant, ㅇ, before the
+      vowel. That's why "a" is written 아, not just ㅏ. Chapter 2 covers consonants and
+      shows exactly how blocks like 아 are assembled.
+    </p>
+
+    <div class="example">
+      <div class="label">Worked example — reading 아이 (a-i, "child")</div>
+      <div class="example-step"><span>아</span><span class="why">silent ㅇ + vowel ㅏ → "a"</span></div>
+      <div class="example-step"><span>이</span><span class="why">silent ㅇ + vowel ㅣ → "i"</span></div>
+      <div class="example-step"><span>아이 = "a-i"</span><span class="why">child</span></div>
+    </div>
+
+    <p class="toc-back"><a href="#toc">↑ Table of Contents</a></p>
+  </section>
+
+  <!-- ── 2–12: placeholders ──────────────────────────────────────────── -->
+  <section id="ch2">
+    <div class="chapter-num">Chapter 2</div>
+    <h3>Hangul: Consonants &amp; Syllable Blocks</h3>
+    <p class="placeholder-note">Content coming soon — will cover the 14 basic consonants and how consonant + vowel (+ consonant) combine into syllable blocks.</p>
+    <p class="toc-back"><a href="#toc">↑ Table of Contents</a></p>
+  </section>
+
+  <section id="ch3">
+    <div class="chapter-num">Chapter 3</div>
+    <h3>Greetings &amp; Introductions</h3>
+    <p class="placeholder-note">Content coming soon — 안녕하세요, self-introductions, and basic classroom phrases.</p>
+    <p class="toc-back"><a href="#toc">↑ Table of Contents</a></p>
+  </section>
+
+  <section id="ch4">
+    <div class="chapter-num">Chapter 4</div>
+    <h3>Nouns &amp; the Copula (이다)</h3>
+    <p class="placeholder-note">Content coming soon — "to be" for identity/classification, and its plain, polite, and formal forms.</p>
+    <p class="toc-back"><a href="#toc">↑ Table of Contents</a></p>
+  </section>
+
+  <section id="ch5">
+    <div class="chapter-num">Chapter 5</div>
+    <h3>Topic &amp; Subject Particles (은/는, 이/가)</h3>
+    <p class="placeholder-note">Content coming soon — how particles mark grammatical role instead of word order, and the topic/subject distinction.</p>
+    <p class="toc-back"><a href="#toc">↑ Table of Contents</a></p>
+  </section>
+
+  <section id="ch6">
+    <div class="chapter-num">Chapter 6</div>
+    <h3>Object Particle &amp; Present Tense</h3>
+    <p class="placeholder-note">Content coming soon — 을/를, and building the -아/어요 present tense with vowel harmony.</p>
+    <p class="toc-back"><a href="#toc">↑ Table of Contents</a></p>
+  </section>
+
+  <section id="ch7">
+    <div class="chapter-num">Chapter 7</div>
+    <h3>Existence &amp; Location (있다/없다)</h3>
+    <p class="placeholder-note">Content coming soon — expressing existence, possession, and location with 에/에서.</p>
+    <p class="toc-back"><a href="#toc">↑ Table of Contents</a></p>
+  </section>
+
+  <section id="ch8">
+    <div class="chapter-num">Chapter 8</div>
+    <h3>Numbers &amp; Counters</h3>
+    <p class="placeholder-note">Content coming soon — native Korean numbers vs. Sino-Korean numbers, and when to use each with counters.</p>
+    <p class="toc-back"><a href="#toc">↑ Table of Contents</a></p>
+  </section>
+
+  <section id="ch9">
+    <div class="chapter-num">Chapter 9</div>
+    <h3>Negation</h3>
+    <p class="placeholder-note">Content coming soon — 안 and -지 않다, and which one sounds natural where.</p>
+    <p class="toc-back"><a href="#toc">↑ Table of Contents</a></p>
+  </section>
+
+  <section id="ch10">
+    <div class="chapter-num">Chapter 10</div>
+    <h3>Past Tense</h3>
+    <p class="placeholder-note">Content coming soon — building -았/었어요 on top of the vowel harmony rules from Chapter 6.</p>
+    <p class="toc-back"><a href="#toc">↑ Table of Contents</a></p>
+  </section>
+
+  <section id="ch11">
+    <div class="chapter-num">Chapter 11</div>
+    <h3>Speech Levels &amp; Honorifics</h3>
+    <p class="placeholder-note">Content coming soon — 반말 vs. 해요체 vs. 합쇼체, and the honorific infix -시-.</p>
+    <p class="toc-back"><a href="#toc">↑ Table of Contents</a></p>
+  </section>
+
+  <section id="ch12">
+    <div class="chapter-num">Chapter 12</div>
+    <h3>Questions &amp; Connectors</h3>
+    <p class="placeholder-note">Content coming soon — forming questions, and joining sentences with 그리고, 그런데, and -고.</p>
+    <p class="toc-back"><a href="#toc">↑ Table of Contents</a></p>
+  </section>
+
+  <section class="chapter" id="appendix-resources">
+    <div class="chapter-num">Appendix</div>
+    <h3>Interactive Resources</h3>
+
+    <p>
+      The tools below let you practice beyond this textbook — real dictionaries, native
+      audio, and structured lessons. Each link opens in a new tab.
+    </p>
+
+    <ul style="line-height:2.1;margin-left:1.2rem;">
+      <li><a href="https://korean.dict.naver.com/" target="_blank" rel="noopener">Naver Korean Dictionary</a> — the standard Korean-English dictionary, with example sentences and audio pronunciation</li>
+      <li><a href="https://talktomeinkorean.com/" target="_blank" rel="noopener">Talk To Me In Korean</a> — free structured grammar lessons that closely track a beginner curriculum like this one</li>
+      <li><a href="https://www.duolingo.com/course/ko/en/Learn-Korean" target="_blank" rel="noopener">Duolingo — Korean</a> — bite-sized daily practice to reinforce vocabulary and reading</li>
+    </ul>
+
+    <p class="toc-back"><a href="#toc">↑ Table of Contents</a></p>
+  </section>
+
+
+  <a class="back" href="index.html">Play Now →</a>
+
+</div>
+
+<script src="textbook-switcher.js"></script>
+<script src="textbook-notes.js"></script>
+<script src="textbook-nav.js"></script>
+<script src="theme-toggle.js"></script>
+<script src="textbook-ai.js"></script>
+<script src="textbook-audio.js"></script>
+<script>
+var GLOSSARY = {
+  'Hangul': 'The Korean alphabet, created in 1443, made of simple geometric shapes designed to be learned quickly.',
+  'bright vowels': 'The vowel family ㅏ, ㅗ, and vowels built from them — these take the -아요 grammar ending.',
+  'dark vowels': 'Every vowel other than the bright-vowel family — these take the -어요 grammar ending.',
+  'vowel harmony': 'The rule that a verb stem\'s vowel family (bright or dark) determines which grammar ending attaches to it.',
+};
+</script>
+<script src="textbook-glossary.js"></script>
+</body>
+</html>

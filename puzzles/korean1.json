@@ -1,0 +1,274 @@
+[
+  {
+    "id": "kr1-e-001",
+    "topic": "korean1",
+    "type": "particle-fill",
+    "difficulty": "easy",
+    "chapter": 5,
+    "question": {
+      "text": "사과___ 맛있어요",
+      "romanization": "sagwa___ masisseoyo",
+      "plain": "Choose the correct subject particle: The apple is delicious"
+    },
+    "symbols": {
+      "맛있어요": "delicious (present tense, polite)"
+    },
+    "palette": [
+      { "id": "p1", "text": "가", "description": "Attaches after a vowel-ending noun" },
+      { "id": "p2", "text": "이", "description": "Attaches after a consonant-ending noun" }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "fromText": "사과___ 맛있어요",
+        "toText": "사과가 맛있어요",
+        "paletteRef": "p1",
+        "dropTargets": ["___"],
+        "description": "사과 (apple) ends in the vowel ㅏ, so it takes 가"
+      },
+      {
+        "id": "s2",
+        "fromText": "사과가 맛있어요",
+        "toText": "sagwa-ga masisseoyo — \"The apple is delicious\"",
+        "paletteRef": null,
+        "dropTargets": [],
+        "description": "Sound it out: sa-gwa-ga ma-si-sseo-yo"
+      }
+    ]
+  },
+  {
+    "id": "kr1-e-002",
+    "topic": "korean1",
+    "type": "particle-fill",
+    "difficulty": "easy",
+    "chapter": 7,
+    "question": {
+      "text": "책___ 있어요",
+      "romanization": "chaek___ isseoyo",
+      "plain": "Choose the correct subject particle: There is a book"
+    },
+    "symbols": {
+      "있어요": "there is / to have (present tense, polite)"
+    },
+    "palette": [
+      { "id": "p1", "text": "이", "description": "Attaches after a consonant-ending noun" },
+      { "id": "p2", "text": "가", "description": "Attaches after a vowel-ending noun" }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "fromText": "책___ 있어요",
+        "toText": "책이 있어요",
+        "paletteRef": "p1",
+        "dropTargets": ["___"],
+        "description": "책 (book) ends in the consonant ㄱ, so it takes 이"
+      },
+      {
+        "id": "s2",
+        "fromText": "책이 있어요",
+        "toText": "chaeg-i isseoyo — \"There is a book\" / \"I have a book\"",
+        "paletteRef": null,
+        "dropTargets": [],
+        "description": "있다 means both \"to exist\" and \"to have,\" depending on context"
+      }
+    ]
+  },
+  {
+    "id": "kr1-m-001",
+    "topic": "korean1",
+    "type": "conjugation-chain",
+    "difficulty": "medium",
+    "chapter": 6,
+    "question": {
+      "text": "가다 → ?",
+      "romanization": "gada → ?",
+      "plain": "Conjugate 가다 (to go) into present tense polite form"
+    },
+    "symbols": {
+      "가다": "to go (dictionary form)"
+    },
+    "palette": [
+      { "id": "p1", "text": "가", "description": "Drop the dictionary-form ending 다" },
+      { "id": "p2", "text": "아요", "description": "Bright-vowel stems (ㅏ, ㅗ) take -아요" }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "fromText": "가다",
+        "toText": "가",
+        "paletteRef": "p1",
+        "dropTargets": ["가다"],
+        "description": "Remove 다 to get the verb stem"
+      },
+      {
+        "id": "s2",
+        "fromText": "가",
+        "toText": "가 (stem vowel: ㅏ — a \"bright\" vowel)",
+        "paletteRef": null,
+        "dropTargets": [],
+        "description": "Bright vowels (ㅏ, ㅗ) take the -아요 ending; dark vowels take -어요"
+      },
+      {
+        "id": "s3",
+        "fromText": "가",
+        "toText": "가아요",
+        "paletteRef": "p2",
+        "dropTargets": ["가"],
+        "description": "Attach -아요 to the stem"
+      },
+      {
+        "id": "s4",
+        "fromText": "가아요",
+        "toText": "가요",
+        "paletteRef": null,
+        "dropTargets": [],
+        "description": "가 + 아요 contracts — identical vowels merge into one syllable"
+      }
+    ]
+  },
+  {
+    "id": "kr1-m-002",
+    "topic": "korean1",
+    "type": "conjugation-chain",
+    "difficulty": "medium",
+    "chapter": 6,
+    "question": {
+      "text": "먹다 → ?",
+      "romanization": "meokda → ?",
+      "plain": "Conjugate 먹다 (to eat) into present tense polite form"
+    },
+    "symbols": {
+      "먹다": "to eat (dictionary form)"
+    },
+    "palette": [
+      { "id": "p1", "text": "먹", "description": "Drop the dictionary-form ending 다" },
+      { "id": "p2", "text": "어요", "description": "Dark-vowel stems (everything except ㅏ, ㅗ) take -어요" }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "fromText": "먹다",
+        "toText": "먹",
+        "paletteRef": "p1",
+        "dropTargets": ["먹다"],
+        "description": "Remove 다 to get the verb stem"
+      },
+      {
+        "id": "s2",
+        "fromText": "먹",
+        "toText": "먹 (stem vowel: ㅓ — a \"dark\" vowel)",
+        "paletteRef": null,
+        "dropTargets": [],
+        "description": "Dark vowels take the -어요 ending instead of -아요"
+      },
+      {
+        "id": "s3",
+        "fromText": "먹",
+        "toText": "먹어요",
+        "paletteRef": "p2",
+        "dropTargets": ["먹"],
+        "description": "Attach -어요 to the stem — no contraction needed since the stem ends in a consonant"
+      }
+    ]
+  },
+  {
+    "id": "kr1-m-003",
+    "topic": "korean1",
+    "type": "particle-fill",
+    "difficulty": "medium",
+    "chapter": 6,
+    "question": {
+      "text": "저는 사과___ 먹어요",
+      "romanization": "jeoneun sagwa___ meogeoyo",
+      "plain": "Choose the correct object particle: I eat an apple"
+    },
+    "symbols": {
+      "저는": "I / me (topic marked)",
+      "먹어요": "eat (present tense, polite)"
+    },
+    "palette": [
+      { "id": "p1", "text": "를", "description": "Attaches after a vowel-ending noun" },
+      { "id": "p2", "text": "을", "description": "Attaches after a consonant-ending noun" }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "fromText": "저는 사과___ 먹어요",
+        "toText": "저는 사과를 먹어요",
+        "paletteRef": "p1",
+        "dropTargets": ["___"],
+        "description": "사과 ends in the vowel ㅏ, so the object particle is 를"
+      },
+      {
+        "id": "s2",
+        "fromText": "저는 사과를 먹어요",
+        "toText": "jeoneun sagwa-reul meogeoyo — \"I eat an apple\"",
+        "paletteRef": null,
+        "dropTargets": [],
+        "description": "저는 marks 저 (I) as the topic; 를 marks 사과 (apple) as the object"
+      }
+    ]
+  },
+  {
+    "id": "kr1-h-001",
+    "topic": "korean1",
+    "type": "conjugation-chain",
+    "difficulty": "hard",
+    "chapter": 11,
+    "question": {
+      "text": "가다 → ? (formal, honorific)",
+      "romanization": "gada → ? (formal, honorific)",
+      "plain": "Conjugate 가다 into the formal honorific form, as you would address an elder"
+    },
+    "symbols": {
+      "가다": "to go (dictionary form)"
+    },
+    "palette": [
+      { "id": "p1", "text": "가", "description": "Drop the dictionary-form ending 다" },
+      { "id": "p2", "text": "가시", "description": "Insert the honorific infix -시- to show respect for the subject" },
+      { "id": "p3", "text": "가십니다", "description": "Attach the formal ending -ㅂ니다 (vowel-ending stems skip the 스 in 습니다)" }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "fromText": "가다",
+        "toText": "가",
+        "paletteRef": "p1",
+        "dropTargets": ["가다"],
+        "description": "Remove 다 to get the verb stem"
+      },
+      {
+        "id": "s2",
+        "fromText": "가",
+        "toText": "가시",
+        "paletteRef": "p2",
+        "dropTargets": ["가"],
+        "description": "Insert honorific -시- to show respect for the person doing the going"
+      },
+      {
+        "id": "s3",
+        "fromText": "가시",
+        "toText": "가시 (now ends in the vowel ㅣ)",
+        "paletteRef": null,
+        "dropTargets": [],
+        "description": "The honorific stem 가시 ends in a vowel, which changes which formal ending attaches next"
+      },
+      {
+        "id": "s4",
+        "fromText": "가시",
+        "toText": "가십니다",
+        "paletteRef": "p3",
+        "dropTargets": ["가시"],
+        "description": "Vowel-ending stems take -ㅂ니다 directly; consonant-ending stems would take -습니다 instead"
+      },
+      {
+        "id": "s5",
+        "fromText": "가십니다",
+        "toText": "ga-si-mni-da — the formal honorific form of \"to go\"",
+        "paletteRef": null,
+        "dropTargets": [],
+        "description": "This is the register used in news broadcasts, formal announcements, and speaking to elders or superiors"
+      }
+    ]
+  }
+]
